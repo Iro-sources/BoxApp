@@ -1,0 +1,141 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, TextInput, Button, Alert, StyleSheet, TouchableOpacity } from 'react-native';
+import axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import DropdownComponent from '../components/CategoryDropdown';
+import { API_URL } from '../config';
+
+const TransactionForm: React.FC = () => {
+  const [categories, setCategories] = useState<{ label: string; value: string }[]>([]);
+  const [selectedCategoryId, setSelectedCategoryId] = useState('');
+  const [subCategories, setSubCategories] = useState<{ label: string; value: string }[]>([]);
+  const [selectedSubCategory, setSelectedSubCategory] = useState('');
+  const [amount, setAmount] = useState('');
+  const [transactionDate, setTransactionDate] = useState('');
+  const [note, setNote] = useState('');
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const token = await AsyncStorage.getItem('token');
+        const res = await axios.get(`${API_URL}/api/categories`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setCategories(res.data);
+      } catch (err) {
+        console.error('Error fetching categories', err);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  useEffect(() => {
+    const fetchSubCategories = async () => {
+      if (!selectedCategoryId) return;
+      try {
+        const token = await AsyncStorage.getItem('token');
+        const res = await axios.get(
+          `${API_URL}/api/categories/${selectedCategoryId}/subcategories`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        const formatted = res.data.map((sub: any) => ({
+          label: sub.name,
+          value: sub.id.toString(),
+        }));
+        setSubCategories(formatted);
+      } catch (err) {
+        console.error('Error fetching subcategories', err);
+      }
+    };
+
+    fetchSubCategories();
+  }, [selectedCategoryId]);
+
+  const handleSubmit = async () => {
+    if (!selectedCategoryId || !selectedSubCategory || !amount || !transactionDate) {
+      Alert.alert('Error', 'Please fill all required fields.');
+      return;
+    }
+    try {
+      const token = await AsyncStorage.getItem('token');
+      const response = await axios.post(
+        `${API_URL}/api/transactions`,
+        {
+          subcategory_id: selectedSubCategory,
+          amount: parseFloat(amount),
+          transaction_date: transactionDate,
+          note,
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      Alert.alert('Success', 'Transaction added!');
+      setAmount('');
+      setTransactionDate('');
+      setNote('');
+      setSelectedCategoryId('');
+      setSelectedSubCategory('');
+    } catch (err) {
+      console.error('Transaction error', err);
+      Alert.alert('Error', 'Could not submit transaction.');
+    }
+  };
+
+  return (
+    <View style={styles.form}>
+      <Text style={styles.title}>Select Category:</Text>
+      <DropdownComponent data={categories} value={selectedCategoryId} setValue={setSelectedCategoryId} placeholder="Select Category" />
+
+      {selectedCategoryId && subCategories.length > 0 && (
+        <>
+          <Text style={styles.title}>Select Subcategory:</Text>
+          <DropdownComponent data={subCategories} value={selectedSubCategory} setValue={setSelectedSubCategory} placeholder="Select Subcategory" />
+        </>
+      )}
+
+      <Text style={styles.title}>Amount:</Text>
+      <TextInput style={styles.input} keyboardType="numeric" value={amount} onChangeText={setAmount} placeholder="Enter amount" />
+
+      <Text style={styles.title}>Transaction Date (YYYY-MM-DD):</Text>
+      <TextInput style={styles.input} value={transactionDate} onChangeText={setTransactionDate} placeholder="Enter date" />
+
+      <Text style={styles.title}>Note:</Text>
+      <TextInput style={styles.input} value={note} onChangeText={setNote} placeholder="Enter note (optional)" />
+
+      <TouchableOpacity style={styles.btn} onPress={handleSubmit}>
+        <Text style={styles.btnText}>Submit Transaction</Text>
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  form:{
+    padding:40,  
+  },
+  title:{fontSize:16,
+    color:'#000000'
+  },
+  input: {
+    height: 40,
+    borderColor: '#ccc',
+    borderWidth: 1,
+    marginBottom: 10,
+    paddingHorizontal: 8,
+    //paddingVertical: 20
+  },
+  btn:{
+    backgroundColor:"#0E696F",
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  btnText:{
+    color:"#F4B63F",
+    fontSize: 16,
+    fontWeight: 'bold',
+  }
+});
+
+export default TransactionForm;
