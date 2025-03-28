@@ -6,10 +6,8 @@
 
 ## Authors
 - Tarjei Kvamme
-- Eirik Rasmussen
-- Andrea Nilsson
 - Mohamed Iro 
-- Martin M. Treseng
+  
 
 ## Start
 1. Fire up Metro in separate terminal: `npm start # and use meny system from there`
