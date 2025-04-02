@@ -1,41 +1,33 @@
-import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import { StyleSheet, Text, View } from 'react-native';
+import React from 'react';
 import { scale } from 'react-native-size-matters';
-import { getFontFamily } from '../../assets/bootsplash/fonts/helper'
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { colors } from '../assets/constants/theme';
 
-const Title = () => {
+const Title = ({ style }) => {
   return (
-    <SafeAreaView> 
-    <View style={styles.row}>
-      <Text style={styles.title}>BØX</Text>{}
-  </View>
-  </SafeAreaView>
+    <SafeAreaView>
+      <View style={styles.row}>
+        <Text style={[styles.title, style]}>BØX</Text>
+      </View>
+    </SafeAreaView>
   );
 };
-  
-export default Title
 
 const styles = StyleSheet.create({
-    
-     row:{
-      flexDirection: 'row',
-      justifyContent: 'center',
-      paddingBottom: 15
-     },
-    
+
   title: {
+    width: 280,
     fontFamily: 'Inter',
-    fontStyle: 'italic',
     fontWeight: '800',
     fontSize: 60,
+    lineHeight: 68, // 👈 helps show full text height
     textAlign: 'center',
     letterSpacing: 3,
-    color: '#3E3939',
-    textShadowColor: '',
-    textShadowOffset: { width: 0, height: 4 },
-    textShadowRadius: 4,
+    color: colors.titleColor,
+    paddingBottom: 10, // 👈 optional boost
   }
+  
 });
 
-
+export default Title;

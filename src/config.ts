@@ -1,1 +1,1 @@
-export const API_URL = 'http://172.30.144.1:3000'; // Android emulator will use this when the machine is using the school network. 
+export const API_URL = 'http://192.168.1.101:3000'; // Android emulator will use this when the machine is using the school network. 

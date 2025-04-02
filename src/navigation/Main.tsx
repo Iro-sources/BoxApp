@@ -8,23 +8,23 @@ import Account from '../screens/Category';
 import Assets from '../screens/Assets';
 import Transactions from '../screens/Transactions';
 import Budget from '../screens/Budget';
-import AntDesign from 'react-native-vector-icons/AntDesign'
-import Register from '../screens/Register';
-import Login from '../screens/Login';
+import AntDesign from 'react-native-vector-icons/AntDesign';
+import Register from '../screens/auth/Register';
+import Login from '../screens/auth/Login';
 import Category from '../screens/Category';
 import SubCategory from '../screens/SubCategory';
+import WelcomeScreen from '../screens/auth/WelcomeScreen';
 
 
 const Stack = createNativeStackNavigator()
 const Main = () => {
     return (
-        <Stack.Navigator>
-            <Stack.Screen name='Register' component={Register} 
-            options={{ headerShown: false }}/>
-            <Stack.Screen name='Login' component={Login} 
-            options={{ headerShown: false }}/>
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+             <Stack.Screen name="Welcome" component={WelcomeScreen}/>
+            <Stack.Screen name='Register' component={Register}/> 
+            <Stack.Screen name='Login' component={Login}/> 
             <Stack.Screen name='Drawer' component={DrawerStack}
-            options={{ headerShown: false }}/>
+            />
         </Stack.Navigator>
     )
 }

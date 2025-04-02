@@ -1,6 +1,6 @@
 import { FlatList, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React from 'react'
-import HomeHeader from '../components/homeHeader'
+import HomeHeader from '../components/HomeHeader'
 import AntDesign from 'react-native-vector-icons/AntDesign'
 import { DAILY_EXPENSE, UPCOMING_EXPENSE } from '../assets/constants/dummy'
 import ExpenseItem from '../components/expenseItem'

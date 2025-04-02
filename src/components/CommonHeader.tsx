@@ -2,6 +2,7 @@ import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React from 'react'
 import Feather from 'react-native-vector-icons/Feather'
 import { useNavigation } from '@react-navigation/native'
+import { colors } from '../assets/constants/theme';
 
 interface props {
     title: string;
@@ -17,14 +18,14 @@ const CommonHeader = (props: props) => {
     return (
         <View style={styles.main}>
 
-            {
+           {/*  {
                 showLeftButton ?
                     <TouchableOpacity onPress={() => navigation.goBack()}>
                         <Feather name='arrow-left' size={30} color={"#000000"} />
                     </TouchableOpacity>
                     :
                     <View></View>
-            }
+            } */}
 
             <Text style={styles.title}>{title}</Text>
 
@@ -40,17 +41,13 @@ const styles = StyleSheet.create({
     main: {
         width: "100%",
         height: 60,
-        backgroundColor: "#D9D9D9",
+        backgroundColor: colors.white,
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
         paddingHorizontal: '4%'
     },
-    title: {
-        fontSize: 18,
-        fontWeight: '500',
-        color: "#000000"
-    }
+   
 })
 
 

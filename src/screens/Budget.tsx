@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
-import HomeHeader from '../components/homeHeader'
+import HomeHeader from '../components/HomeHeader'
 
 const Budget = () => {
     return (

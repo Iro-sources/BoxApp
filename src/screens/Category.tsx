@@ -1,15 +1,15 @@
 import React, { useContext, useEffect, useState } from 'react'
-import { SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View, Text, FlatList, ActivityIndicator } from 'react-native'
-import { PieChart } from "react-native-gifted-charts"
-import CalenderPicker from '../components/calenderPicker'
-import HomeHeader from '../components/homeHeader'
-import SubCategory from './SubCategory'
-import { CATEGORIES } from '../assets/constants/Categories'
-import { getFontFamily } from '../../assets/bootsplash/fonts/helper'
-import { API_URL } from '../config'
-import axios from 'axios'
-import { AuthContext } from '../context/AuthContext'
-import AsyncStorage from '@react-native-async-storage/async-storage'
+import { SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View, Text, FlatList, ActivityIndicator } from 'react-native';
+import { PieChart } from "react-native-gifted-charts";
+import CalenderPicker from '../components/calenderPicker';
+import HomeHeader from '../components/HomeHeader';
+import SubCategory from './SubCategory';
+import { CATEGORIES } from '../assets/constants/Categories';
+import { getFontFamily } from '../../assets/fonts/helper';
+import { API_URL } from '../config';
+import axios from 'axios';
+import { AuthContext } from '../context/AuthContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type Category = {
   id: number;
