@@ -13,9 +13,10 @@ const HomeHeader = () => {
                 <Feather name='menu' size={30} color={"#000000"} />
             </TouchableOpacity>
 
-            {/* <TouchableOpacity onPress={() => navigation.openDrawer()}>
-            </TouchableOpacity> */}
+            <TouchableOpacity onPress={() => navigation.navigate('Profile')}>
+            
             <Feather name='user' size={30} color="#000000"style={styles.avatar}/>
+            </TouchableOpacity> 
         </View>
     )
 }

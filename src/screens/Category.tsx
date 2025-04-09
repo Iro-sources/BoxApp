@@ -1,10 +1,15 @@
-import React, { useContext, useEffect, useState } from 'react'
-import { SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View, Text, FlatList, ActivityIndicator } from 'react-native';
-import { PieChart } from "react-native-gifted-charts";
+import React, { useContext, useEffect, useState } from 'react';
+import {
+  SafeAreaView,
+  StyleSheet,
+  View,
+  Text,
+  FlatList,
+  ActivityIndicator,
+} from 'react-native';
+import { PieChart } from 'react-native-gifted-charts';
 import CalenderPicker from '../components/calenderPicker';
 import HomeHeader from '../components/HomeHeader';
-import SubCategory from './SubCategory';
-import { CATEGORIES } from '../assets/constants/Categories';
 import { getFontFamily } from '../../assets/fonts/helper';
 import { API_URL } from '../config';
 import axios from 'axios';
@@ -22,121 +27,164 @@ type FormattedCategory = {
 };
 
 export const COLORS = [
-  "#33FF57",  // Color 1 (for Income)
-  "#FF5733",  // Color 2 (for Expenses)
-  "#3399FF",  // Color 3 (for Savings)
-  "#FFD700",  // Color 4 (for Debts)
-  "#8A2BE2",  // Color 5 (for Investments)
+  '#33FF57',
+  '#FF5733',
+  '#3399FF',
+  '#FFD700',
+  '#8A2BE2',
 ];
 
-// Function to get a category color based on index
 export function getCategoryColor(categoryIndex: number) {
-  return COLORS[categoryIndex % COLORS.length] // Cycles through the color array
+  return COLORS[categoryIndex % COLORS.length];
 }
 
-// Function to generate a category color dynamically based on name
 export function generateCategoryColor(categoryName: string) {
-  let hash = 0
+  let hash = 0;
   for (let i = 0; i < categoryName.length; i++) {
-    hash = categoryName.charCodeAt(i) + ((hash << 5) - hash)
+    hash = categoryName.charCodeAt(i) + ((hash << 5) - hash);
   }
-  const color = `#${((hash >> 8) & 0x00FFFFFF).toString(16).padStart(6, '0')}`
-  return color
+  const color = `#${((hash >> 8) & 0x00FFFFFF)
+    .toString(16)
+    .padStart(6, '0')}`;
+  return color;
 }
+
 const Category = () => {
   const [categories, setCategories] = useState<FormattedCategory[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [subCategories, setSubCategories] = useState<FormattedCategory[]>([]);
 
   const { user } = useContext(AuthContext);
-
-  // Use colors dynamically based on the category
- /*  const incomeColor = getCategoryColor(0);
-  const incomeCategoryColor = generateCategoryColor('Income');
-
-  const expenseColor = getCategoryColor(1);
-  const expenseCategoryColor = generateCategoryColor('Expenses');
-
-  const savingsColor = getCategoryColor(2);
-  const investmentsCategoryColor = generateCategoryColor('Investments');
-
-  const debtsColor = getCategoryColor(3);
-  const debtsCategoryColor = generateCategoryColor('Debts');
-
-  const charityColor = getCategoryColor(4);
-  const charityCategoryColor = generateCategoryColor('Charity'); */
-  // Define a list of colors
-
 
   useEffect(() => {
     getCategories();
   }, []);
-  
 
-  // Function to fetch categories
   const getCategories = async (): Promise<void> => {
-    setIsLoading(true); 
+    setIsLoading(true);
     try {
       const token = await AsyncStorage.getItem('token');
-      const res = await axios.get<FormattedCategory[]>(`${API_URL}/api/categories`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-  
-      console.log('Fetched categories:', res.data); 
-      setCategories(res.data); 
-  
-      setIsLoading(false); 
-    } catch (error) {
-      setIsLoading(false); 
+      console.log('Using token:', token);
+
+      if (!token) {
+        setIsLoading(false);
+        setError('Missing token. Please log in again.');
+        return;
+      }
+
+      const res = await axios.get<FormattedCategory[]>(
+        `${API_URL}/api/categories`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      console.log('Fetched categories:', res.data);
+      setCategories(res.data);
+      setIsLoading(false);
+    } catch (error: any) {
+      setIsLoading(false);
       setError('Error fetching categories');
-      console.error('Error fetching categories:', error);
+
+      if (axios.isAxiosError(error)) {
+        console.error('Axios error response:', error.response?.data);
+        console.error('Status:', error.response?.status);
+        console.error('Headers:', error.response?.headers);
+      } else {
+        console.error('Unexpected error:', error);
+      }
     }
   };
-  
+
+  // Fetch subcategories when a category is selected
+  useEffect(() => {
+    const fetchSubCategories = async () => {
+      if (!selectedCategoryId) return;
+      try {
+        const token = await AsyncStorage.getItem('token');
+        const res = await axios.get(
+          `${API_URL}/api/categories/${selectedCategoryId}/subcategories`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        const formatted = res.data.map((sub: any) => ({
+          label: sub.name,
+          value: sub.id.toString(),
+        }));
+        setSubCategories(formatted);
+      } catch (err) {
+        console.error('Error fetching subcategories', err);
+      }
+    };
+
+    fetchSubCategories();
+  }, [selectedCategoryId]);
+
   if (isLoading) {
-    return <ActivityIndicator size="large" color="#0000ff" />;
+    return (
+      <SafeAreaView
+        style={[styles.main, { justifyContent: 'center', alignItems: 'center' }]}
+      >
+        <ActivityIndicator size="large" color="#0000ff" />
+      </SafeAreaView>
+    );
   }
+
   if (error) {
-    return <Text>{error}</Text>;
+    return (
+      <SafeAreaView style={styles.main}>
+        <HomeHeader />
+        <View style={styles.cat}>
+          <Text style={{ color: 'red', fontSize: 16 }}>{error}</Text>
+        </View>
+      </SafeAreaView>
+    );
   }
-  
+
   return (
     <SafeAreaView style={styles.main}>
       <HomeHeader />
-      <ScrollView style={{ flex: 1 }}>
-        <CalenderPicker onSelect={(type: string) => console.log(type)} />
-
-        <View style={styles.cat}>
-      <Text style={{ fontSize: 20, fontWeight: 'bold', marginBottom: 10 }}>
-        Categories
-      </Text>
       <FlatList
         data={categories}
-        keyExtractor={(item) => item.value} 
+        keyExtractor={(item) => item.value}
+        ListHeaderComponent={
+          <View style={styles.cat}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', marginBottom: 10 }}>
+              Categories
+            </Text>
+          </View>
+        }
         renderItem={({ item, index }) => (
           <View
             style={{
               padding: 10,
               borderBottomWidth: 1,
-              backgroundColor: getCategoryColor(index), 
+              backgroundColor: getCategoryColor(index),
             }}
           >
-            <Text style={{ fontSize: 16, color: '#fff' }}>{item.label}</Text>
+            <Text
+              style={{ fontSize: 16, color: '#fff' }}
+              onPress={() => setSelectedCategoryId(item.value)}
+            >
+              {item.label}
+            </Text>
           </View>
         )}
       />
-    </View>
 
-        {/* <View style={styles.piechart}>
-          <PieChart
-            data={data} // Ensure you have `data` properly defined
-            radius={100}
-            initialAngle={1.5708}
-            showTooltip={true}
-          />
-        </View> */}
-       {/*  */}
-      </ScrollView>
+      {subCategories.length > 0 && (
+        <View style={styles.cat}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold', marginTop: 20 }}>
+            Subcategories:
+          </Text>
+          {subCategories.map((sub) => (
+            <Text key={sub.value} style={{ fontSize: 16, marginVertical: 2 }}>
+              • {sub.label}
+            </Text>
+          ))}
+        </View>
+      )}
     </SafeAreaView>
   );
 };
@@ -145,8 +193,9 @@ const styles = StyleSheet.create({
   main: {
     flex: 1,
   },
-  cat:{
-    marginTop: 15
+  cat: {
+    marginTop: 15,
+    paddingHorizontal: 15,
   },
   piechart: {
     marginTop: 20,
@@ -159,51 +208,3 @@ const styles = StyleSheet.create({
 });
 
 export default Category;
-
-    {/* <SafeAreaView style={styles.main}>
-      <HomeHeader />
-      <ScrollView style={{ flex: 1 }} */}
-       /*  <CalenderPicker
-          onSelect={(type: string) => console.log(type)}
-        /><View style={styles.piechart}>
-          <PieChart
-            data={data}
-            radius={100}
-            initialAngle={1.5708}
-            showTooltip={true}
-          />
-        </View>
-        {categories.map((cat) => (
-        <View key={cat.id}>
-          <Text style={{ color: generateCategoryColor(cat.name) }}>
-            {cat.name}
-          </Text>
-        <View style={styles.barChart}>
-          {
-            categories.map((bar, index) => (
-              <View key={index.id} style={styles.bar}>
-                <Text style={styles.barTitle}>{bar.name}</Text>
-                <View style={{ flex: 1, height: 30 }}>
-                 */ {/*  <TouchableOpacity
-                    onPress={() => {
-                      navigation.navigate("SubCategory", {category: bar})
-                    }}
-                    style={{
-                      width: bar.value?.toString() + "%",
-                      height: "100%",
-                      backgroundColor: bar.color,
-                      justifyContent: 'center',
-                      alignItems: 'center'
-                    }}>
-                  </TouchableOpacity> */}
-                /* </View>
-              </View>
-            ))
-          }
-        </View>
-
-      </ScrollView>
- */
-  /*   </SafeAreaView>
-  )
-} */

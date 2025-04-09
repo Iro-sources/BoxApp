@@ -14,6 +14,8 @@ import Login from '../screens/auth/Login';
 import Category from '../screens/Category';
 import SubCategory from '../screens/SubCategory';
 import WelcomeScreen from '../screens/auth/WelcomeScreen';
+import { colors } from '../assets/constants/theme';
+import Profile from '../screens/Profile';
 
 
 const Stack = createNativeStackNavigator()
@@ -23,8 +25,9 @@ const Main = () => {
              <Stack.Screen name="Welcome" component={WelcomeScreen}/>
             <Stack.Screen name='Register' component={Register}/> 
             <Stack.Screen name='Login' component={Login}/> 
-            <Stack.Screen name='Drawer' component={DrawerStack}
-            />
+            <Stack.Screen name='Drawer' component={DrawerStack}/>
+            <Stack.Screen name="Profile" component={Profile}/>
+
         </Stack.Navigator>
     )
 }
@@ -75,7 +78,7 @@ const CustomTabBar = ({ state, descriptors, navigation }: any) => {
         <View style={{
             width: '100%',
             height: 90,
-            backgroundColor: "#0E696F",
+            backgroundColor: colors.primary,
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center'
@@ -103,7 +106,7 @@ const CustomTabBar = ({ state, descriptors, navigation }: any) => {
                         case "Assets":
                             return "linechart"
                         case "Transactions":
-                            return "barschart"
+                            return "wallet"
                         case "Budget":
                             return "piechart"
 
@@ -129,7 +132,7 @@ const CustomTabBar = ({ state, descriptors, navigation }: any) => {
                         {
                             route.name == "Dashboard" ?
                                 <Image
-                                    source={require('../assets/images/logo.png')}
+                                    source={require('../assets/images/savings.png')}
                                     style={{
                                         width: 100,
                                         height: 80,
@@ -137,7 +140,7 @@ const CustomTabBar = ({ state, descriptors, navigation }: any) => {
                                     }}
                                 />
                                 :
-                                <AntDesign name={geticon()} size={45} color={isFocused ? "#007AFF" : "#ffbb01"} />
+                                <AntDesign name={geticon()} size={45} color={isFocused ? colors.footerColor : colors.white} />
                         }
                     </TouchableOpacity>
                 )

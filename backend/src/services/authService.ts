@@ -37,11 +37,11 @@ export const checkUserExists = async (email: string): Promise<boolean> => {
  */
 export const registerUser = async (
   userData: RegisterUserRequest
-): Promise<number> => {
+): Promise<LoginResponse> => {
   // Hash the password
   const hashedPassword = await bcrypt.hash(userData.password, 10);
 
-  // Create the user
+  // Save user to DB
   const user = await userRepo.save({
     fullname: userData.fullname,
     username: userData.username,
@@ -51,7 +51,16 @@ export const registerUser = async (
     password: hashedPassword,
   });
 
-  return user.id;
+  // ✅ Generate JWT token after successful registration
+  const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, {
+    expiresIn: "1h",
+  });
+
+  return {
+    message: "Registration successful",
+    token,
+    userId: user.id,
+  };
 };
 
 /**

@@ -3,8 +3,7 @@ import * as authService from "../services/authService";
 
 /**
  * Create a new user
- */
-export const createUser = async (req: Request, res: Response): Promise<void> => {
+ */export const createUser = async (req: Request, res: Response): Promise<void> => {
   const userData = req.body as authService.RegisterUserRequest;
 
   try {
@@ -15,15 +14,16 @@ export const createUser = async (req: Request, res: Response): Promise<void> => 
       return;
     }
 
-    // Register the user
-    const userId = await authService.registerUser(userData);
+    // Register the user and return token
+    const registerResult = await authService.registerUser(userData);
 
-    res.status(201).json({ message: "User created successfully", userId });
+    res.status(201).json(registerResult); 
   } catch (error) {
     console.error("Error inserting user:", error);
     res.status(500).json({ error: "Internal server error" });
   }
 };
+
 
 /**
  * Login a user

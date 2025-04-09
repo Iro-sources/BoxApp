@@ -3,11 +3,9 @@ import React from "react";
 import ScreenWrapper from "../../components/ScreenWrapper";
 import { colors, spacingX, spacingY } from "../../assets/constants/theme";
 import Typo from "../../components/Typo";
-import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useNavigation } from "@react-navigation/native";
 import Title from "../../components/Title";
-import VerticalLine from "../../components/VerticalLine";
-import { LinearGradient } from "react-native-svg";
+
 
 
 const WelcomePage = () => {

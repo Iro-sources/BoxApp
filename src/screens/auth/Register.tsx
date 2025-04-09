@@ -11,6 +11,8 @@ import ScreenWrapper from '../../components/ScreenWrapper'
 import Typo from '../../components/Typo'
 import { verticalScale } from 'react-native-size-matters'
 import * as Icons from "phosphor-react-native";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 
 
 const Register = () => {
@@ -52,26 +54,35 @@ const Register = () => {
         };
         
         const handleSubmit = () => {
-            const userData: UserData = {
-                fullname: name, 
-                username: name, 
-                email: email,
-                phone_number: phoneNumber,
-                date_of_birth: dateOfBirth,
-                password: password
-            };
+          const userData: UserData = {
+            fullname: name,
+            username: name,
+            email: email,
+            phone_number: phoneNumber,
+            date_of_birth: dateOfBirth,
+            password: password
+          };
         
-            axios
-                .post(`${API_URL}/api/register`, userData)  
-                .then(res => {
-                    console.log(res.data);  
-                    console.log("Registration successful");
-                    navigation.navigate("Login");
-                })
-                .catch(e => {
-                    console.log("Error during registration:", e);  
-                });
+          axios
+            .post(`${API_URL}/api/register`, userData)
+            .then(async res => {
+              console.log("Registration response:", res.data);
+              if (res.data.token) {
+                await AsyncStorage.setItem('token', res.data.token);
+                console.log("Token saved:", res.data.token);
+              } else {
+                console.warn("No token received from backend.");
+              }
+        
+              console.log("Registration successful");
+              navigation.navigate("Login");
+            })
+            .catch(e => {
+              console.log("Error during registration:", e?.response?.data || e.message);
+            });
         };
+        
+          
         
         return (
             <ScreenWrapper>    
@@ -132,6 +143,17 @@ const Register = () => {
                   )}
                   </View>
 
+                  <View style={styles.fieldWrapper}>
+  <Text style={styles.inputLabel}>Date of Birth</Text>
+  <TextInput
+    placeholder="YYYY-MM-DD"
+    style={styles.input}
+    value={dateOfBirth}
+    onChangeText={(txt: string) => setDateOfBirth(txt)}
+  />
+</View>
+
+
                   <View style={styles.fieldWrapper}>  
                   <Text style={styles.inputLabel}>Password</Text>
                   <TextInput
@@ -177,8 +199,6 @@ const Register = () => {
             </ScreenWrapper>
           ); 
         }
-
-export default Register
 
 
 const styles = StyleSheet.create({
@@ -267,7 +287,6 @@ const styles = StyleSheet.create({
     left: 0,
   },
 });
-
-
+export default Register;
 
 

@@ -103,31 +103,36 @@ const Login = () => {
                   >
                     <Text style={styles.cardTitle}>Login</Text>
     
-                    <View style={styles.fieldWrapper}>
+                    
                       <Text style={styles.inputLabel}>Username</Text>
-                      <Input
-                        icon={<Icons.User size={verticalScale(26)} color={colors.black} weight="fill" />}
-                        placeholder="Enter your email"
-                        value={email}
-                        onChangeText={(txt: string) => setEmail(txt)}
-                      />
-                    </View>
+                      <View style={styles.inputContainer}>
+  <Icons.User size={verticalScale(26)} color={colors.black} weight="fill" />
+  <TextInput
+    style={styles.textInput}
+    placeholder="Enter your email"
+    value={email}
+    onChangeText={(txt: string) => setEmail(txt)}
+  />
+</View>
+
     
-                    <View style={styles.fieldWrapper}>
+                  
                       <Text style={styles.inputLabel}>Password</Text>
-                      <Input
-                        icon={<Icons.Lock size={verticalScale(26)} color={colors.black} weight="fill" />}
-                        placeholder="Enter your password"
-                        secureTextEntry
-                        onChangeText={(txt: string) => setPassword(txt)}
-                      />
-                    </View>
+                      <View style={styles.inputContainer}>
+  <Icons.Lock size={verticalScale(26)} color={colors.black} weight="fill" />
+  <TextInput
+    style={styles.textInput}
+    placeholder="Enter your password"
+    secureTextEntry
+    onChangeText={(txt: string) => setPassword(txt)}
+  />
+</View>
     
                     {/* Login Button */}
                     <View style={{ alignItems: 'center', marginTop: 10}}>
                       <TouchableOpacity
                         style={styles.loginButton}
-                        onPress={() => navigation.navigate('Login')}>
+                        onPress={() => navigation.navigate('Drawer')}>
 
                       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
                         <Typo style={styles.loginText} size={20} color={colors.white} fontWeight="600">
@@ -217,6 +222,24 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginBottom: 6,
   },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#ccc',
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    marginBottom: 16,
+  },
+  
+  textInput: {
+    flex: 1,
+    marginLeft: 10,
+    height: verticalScale(40),
+    fontSize: 16,
+    color: colors.black,
+  },
+  
   loginButton: {
     width: 319,
     height: 47,

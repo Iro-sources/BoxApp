@@ -4,6 +4,9 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DropdownComponent from '../components/CategoryDropdown';
 import { API_URL } from '../config';
+import { colors } from '../assets/constants/theme';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import HomeHeader from '../components/HomeHeader';
 
 const TransactionForm: React.FC = () => {
   const [categories, setCategories] = useState<{ label: string; value: string }[]>([]);
@@ -82,6 +85,11 @@ const TransactionForm: React.FC = () => {
   };
 
   return (
+    
+    
+<View style={styles.main}>   
+<HomeHeader/>
+<View style={styles.container}>
     <View style={styles.form}>
       <Text style={styles.title}>Select Category:</Text>
       <DropdownComponent data={categories} value={selectedCategoryId} setValue={setSelectedCategoryId} placeholder="Select Category" />
@@ -105,12 +113,26 @@ const TransactionForm: React.FC = () => {
       <TouchableOpacity style={styles.btn} onPress={handleSubmit}>
         <Text style={styles.btnText}>Submit Transaction</Text>
       </TouchableOpacity>
+  
+    </View>
+    </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  main:{
+
+  },
+  container:{
+    
+    marginTop:50,
+  justifyContent: 'flex-start',
+  paddingTop: 40, 
+  paddingHorizontal: 24,
+  },
   form:{
+    
     padding:40,  
   },
   title:{fontSize:16,
@@ -125,14 +147,14 @@ const styles = StyleSheet.create({
     //paddingVertical: 20
   },
   btn:{
-    backgroundColor:"#0E696F",
+    backgroundColor:colors.primary,
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
     marginTop: 10,
   },
   btnText:{
-    color:"#F4B63F",
+    color:colors.white,
     fontSize: 16,
     fontWeight: 'bold',
   }

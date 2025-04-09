@@ -31,7 +31,13 @@ const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const loginUser = async (userData: any) => {
     setUser(userData);
     await AsyncStorage.setItem('user', JSON.stringify(userData));
+    
+    if (userData?.token) {
+      await AsyncStorage.setItem('token', userData.token); 
+    }
   };
+  
+  
 
   const logoutUser = async () => {
     setUser(null);
