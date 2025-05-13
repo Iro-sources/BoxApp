@@ -4,6 +4,7 @@ import bodyParser from "body-parser";
 import dotenv from "dotenv";
 import { AppDataSource, initializeDatabase } from "./config/index";
 import {
+  accountRoutes,
   authRoutes,
   categoryRoutes,
   subcategoryRoutes,
@@ -27,6 +28,7 @@ app.use(userRoutes);
 app.use(categoryRoutes);
 app.use(subcategoryRoutes);
 app.use(transactionRoutes);
+app.use(accountRoutes);
 
 // Initialize database and start server
 initializeDatabase()

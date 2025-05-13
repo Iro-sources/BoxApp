@@ -4,7 +4,7 @@ import Category from './Category'
 import CommonHeader from '../components/CommonHeader'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import AntDesign from 'react-native-vector-icons/AntDesign'
-import { SUB_CATEGORIES } from '../assets/constants/Categories'
+import { SUB_CATEGORIES } from '../assets/constants/catgories'
 import { getFontFamily } from '../../assets/fonts/helper'
 import PrimaryButton from '../components/primaryButton'
 import { AuthContext } from '../context/AuthContext'
@@ -42,7 +42,7 @@ const SubCategory = () => {
   const getSubCategories = async () => {
     try {
       const response = await axios.get(`${API_URL}/api/subcategories?category_id=${category.id}`);
-      setCustomSubCategories(response.data);  // Assuming the response is an array of subcategories
+      setCustomSubCategories(response.data); 
     } catch (error) {
       console.error('Error fetching subcategories:', error);
     }

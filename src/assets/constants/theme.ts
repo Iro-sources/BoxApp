@@ -1,12 +1,12 @@
 import {scale, verticalScale} from '../../utils/styling'
 
-export const colors = {
+export const colors = { 
   primary: "#1E3A8A",
   titleColor: "#2F2E41",
-  primaryLight: "#0ea5e9",
-  primaryDark: "#0369a1",
+  primaryLight: "#60A5FA",
+  primaryDark: "#040273",
   text: "#fff",
-  textLight: "#e5e5e5",
+  textLight: "#9E9E9E",
   textLighter: "#d4d4d4",
   white: "#FFFFFF",
   black: "#000",
@@ -23,6 +23,16 @@ export const colors = {
   neutral700: "#404040",
   neutral800: "#262626",
   neutral900: "#171717",
+};
+
+
+
+export enum categoryColors {
+  INCOME = "#85C950",
+  EXPENSE = "#FF5A34",
+  INVESTMENTS = "#048DAD",
+  DEBTS = "#3A4352",
+  CHARITY = "#FFC349"
 };
 
 export const spacingX = {

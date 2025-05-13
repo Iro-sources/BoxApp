@@ -1,11 +1,11 @@
 import React, { createContext, useState, ReactNode, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage'; 
 
-
 interface AuthContextType {
   user: any | null;
   loginUser: (userData: any) => void;
   logoutUser: () => void;
+  setUser: (userData: any) => void;  // Add setUser here
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -15,37 +15,39 @@ interface AuthProviderProps {
 }
 
 const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-  const [user, setUser] = useState<any | null>(null);
+  const [user, setUserState] = useState<any | null>(null);
 
   useEffect(() => {
     const fetchUserFromStorage = async () => {
       const storedUser = await AsyncStorage.getItem('user');
       if (storedUser) {
-        setUser(JSON.parse(storedUser));
+        setUserState(JSON.parse(storedUser));
       }
     };
-
     fetchUserFromStorage();
   }, []);
 
   const loginUser = async (userData: any) => {
-    setUser(userData);
+    setUserState(userData);
     await AsyncStorage.setItem('user', JSON.stringify(userData));
-    
     if (userData?.token) {
-      await AsyncStorage.setItem('token', userData.token); 
+      await AsyncStorage.setItem('token', userData.token);
     }
   };
-  
-  
 
   const logoutUser = async () => {
-    setUser(null);
+    setUserState(null);
     await AsyncStorage.removeItem('user');
+    await AsyncStorage.removeItem('token');
+  };
+
+  // Define the setUser function here
+  const setUser = (userData: any) => {
+    setUserState(userData);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loginUser, logoutUser }}>
+    <AuthContext.Provider value={{ user, loginUser, logoutUser, setUser }}>
       {children}
     </AuthContext.Provider>
   );

@@ -18,7 +18,6 @@ import BackButton from '../../components/BackButton';
 import Feather from 'react-native-vector-icons/Feather';
 
 
-
 const Login = () => {
     const {loginUser} = useContext(AuthContext); 
     const navigation = useNavigation();
@@ -69,8 +68,8 @@ const Login = () => {
         } finally {
           setisLoading(false); 
         }
-      };
-      
+        
+      };     
 
       return (
         <ScreenWrapper>
@@ -84,7 +83,7 @@ const Login = () => {
               {/* Top content */}
               <View style={styles.main}>
                 <Image
-                  source={require('../../assets/images/savings.png')}
+                  source={require('../../assets/images/LogoUpdated_01.png')}
                   style={styles.topImage}
                   resizeMode="contain"
                 />
@@ -104,7 +103,7 @@ const Login = () => {
                     <Text style={styles.cardTitle}>Login</Text>
     
                     
-                      <Text style={styles.inputLabel}>Username</Text>
+                      <Text style={styles.inputLabel}>E-post</Text>
                       <View style={styles.inputContainer}>
   <Icons.User size={verticalScale(26)} color={colors.black} weight="fill" />
   <TextInput
@@ -117,7 +116,7 @@ const Login = () => {
 
     
                   
-                      <Text style={styles.inputLabel}>Password</Text>
+                      <Text style={styles.inputLabel}>Passord</Text>
                       <View style={styles.inputContainer}>
   <Icons.Lock size={verticalScale(26)} color={colors.black} weight="fill" />
   <TextInput
@@ -132,7 +131,7 @@ const Login = () => {
                     <View style={{ alignItems: 'center', marginTop: 10}}>
                       <TouchableOpacity
                         style={styles.loginButton}
-                        onPress={() => navigation.navigate('Drawer')}>
+                        onPress={handleLogin}>
 
                       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
                         <Typo style={styles.loginText} size={20} color={colors.white} fontWeight="600">
@@ -156,7 +155,7 @@ const Login = () => {
     
                     {/* Register Text */}
                     <Text style={styles.registerText}>
-                      Don’t have an account?{' '}
+                    Har du ikke en konto?{' '}
                       <Text
                         style={styles.registerLink}
                         onPress={() => navigation.navigate('Register')}
@@ -252,7 +251,6 @@ const styles = StyleSheet.create({
     width: 107,
     height:30,
     letterSpacing:2,
-    
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -272,7 +270,8 @@ const styles = StyleSheet.create({
   registerText: {
     textAlign: 'center',
     color: colors.black,
-    fontSize: 14,
+    fontSize: 16,
+    fontWeight: "600",
     marginTop: 20,
   },
   registerLink: {

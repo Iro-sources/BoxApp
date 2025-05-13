@@ -1,41 +1,43 @@
 
 export const CATEGORIES = [
-    {
-      id: 1,
-      name: "Income",
-      key: "INCOME",
-      value: 80,
-      color: "#2ECC71"
-    },
-    {
-      id: 2,
-      name: "Expense",
-      key: "EXPENSES",
-      value: 60,
-      color: "#852322"
-    },
-    {
-      id: 3,
-      name: "Investments",
-      key: "INVESTMENT",
-      value: 40,
-      color: "#F39C12"
-    },
-    {
-      id: 4,
-      name: "Debts",
-      key: "DEBT",
-      value: 50,
-      color: "#E74C3C"
-    },
-    {
-      id: 5,
-      name: "Charity",
-      key: "CHARITY",
-      value: 30,
-      color: "#9B59B6"
-    },
-  ]
+  {
+    id: 1,
+    name: "INNTEKT",        
+    key: "INCOME",          
+    value: 80,
+    color: "#2ECC71"
+  },
+  {
+    id: 2,
+    name: "UTGIFT",
+    key: "EXPENSE",
+    value: 60,
+    color: "#852322"
+  },
+  {
+    id: 3,
+    name: "INVESTERINGER",
+    key: "INVESTMENT",
+    value: 40,
+    color: "#F39C12"
+  },
+  {
+    id: 4,
+    name: "GJELD",
+    key: "DEBT",
+    value: 50,
+    color: "#E74C3C"
+  },
+  {
+    id: 5,
+    name: "VELDEDIGHET",
+    key: "CHARITY",
+    value: 30,
+    color: "#9B59B6"
+  },
+];
+
+
 
   export const SUB_CATEGORIES = { 
     INCOME: [

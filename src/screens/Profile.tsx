@@ -1,25 +1,58 @@
-import React, { useContext } from "react";
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useContext, useEffect, useState } from "react";
+import {
+  Alert,
+  Image,
+  PermissionsAndroid,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import * as Icons from "phosphor-react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { AuthContext } from "../context/AuthContext";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { launchImageLibrary } from "react-native-image-picker";
 import { verticalScale } from "react-native-size-matters";
 import { colors, spacingX, spacingY, radius } from "../assets/constants/theme";
 import Typo from "../components/Typo";
 import ScreenWrapper from "../components/ScreenWrapper";
 import BackButton from "../components/BackButton";
+import axios from "axios";
+import { API_URL } from "../config";
 
 const Profile = () => {
-  const { user, setUser, logoutUser } = useContext(AuthContext); // Access logoutUser from context
+  const { user, setUser, logoutUser } = useContext(AuthContext); // Use setUser here
   const navigation = useNavigation();
+  const [imageUri, setImageUri] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      try {
+        const response = await axios.get(`${API_URL}/api/profile`, {
+          headers: { Authorization: `Bearer ${user?.token}` },
+        });
+        console.log("Fetched user data:", response.data); 
+        setUser((prevUser) => ({
+          ...prevUser,
+          name: response.data.fullname, 
+          email: response.data.email,
+        }));
+      } catch (error) {
+        console.error("Failed to fetch user profile:", error);
+      }
+    };
+
+    if (!user?.name || !user?.email) {
+      fetchUserProfile();
+    }
+  }, [user?.token, setUser]); 
 
   const accountOptions = [
     {
       title: "Edit Profile",
       icon: <Icons.User size={verticalScale(26)} color={colors.white} weight="fill" />,
-      routeName: "ProfileModal", 
       bgColor: "#6366f1",
     },
     {
@@ -39,14 +72,10 @@ const Profile = () => {
     },
   ];
 
-  // Handle the logout action
   const handleLogout = async () => {
     try {
-      // Call the logout function from context
-      await logoutUser(); // Clears the user data and token
-
-      // Navigate to Login screen
-      navigation.navigate("Login");  // Assuming your login screen is named "Login"
+      await logoutUser();
+      navigation.navigate("Login");
     } catch (error) {
       console.error("Logout failed:", error);
       Alert.alert("Logout failed", "Something went wrong. Please try again.");
@@ -60,31 +89,83 @@ const Profile = () => {
     ]);
   };
 
-  const handlePress = (item) => {
+  const handlePress = (item: any) => {
     if (item?.title === "Logout") {
       showLogoutAlert();
     } else if (item?.routeName) {
-      navigation.navigate(item.routeName); // Navigate to the corresponding screen
+      navigation.navigate(item.routeName);
     }
+  };
+
+  const requestGalleryPermission = async () => {
+    if (Platform.OS === "android") {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES || PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
+        {
+          title: "Gallery Permission",
+          message: "App needs access to your photo gallery",
+          buttonNeutral: "Ask Me Later",
+          buttonNegative: "Cancel",
+          buttonPositive: "OK",
+        }
+      );
+      return granted === PermissionsAndroid.RESULTS.GRANTED;
+    }
+    return true;
+  };
+
+  const pickImage = async () => {
+    const hasPermission = await requestGalleryPermission();
+    if (!hasPermission) {
+      Alert.alert("Permission denied", "Cannot access photo library.");
+      return;
+    }
+
+    launchImageLibrary(
+      {
+        mediaType: "photo",
+        quality: 0.8,
+        includeBase64: false,
+      },
+      (response) => {
+        if (response.didCancel) {
+          console.log("User cancelled image picker");
+        } else if (response.errorCode) {
+          console.log("ImagePicker Error: ", response.errorMessage);
+          Alert.alert("Error", "Something went wrong while picking the image.");
+        } else {
+          const uri = response.assets?.[0]?.uri;
+          if (uri) {
+            setImageUri(uri);
+          }
+        }
+      }
+    );
   };
 
   return (
     <ScreenWrapper>
-    <BackButton />
-      
+      <BackButton />
+
       <View style={styles.container}>
         <View style={styles.userInfo}>
+          <TouchableOpacity onPress={pickImage}>
+            <Image
+              source={imageUri ? { uri: imageUri } : require("../assets/avatars/avatar_1.png")}
+              style={styles.profileImage}
+            />
+          </TouchableOpacity>
+
           <View style={styles.nameContainer}>
-            <Typo size={24} fontWeight={"600"} color={"#F9FAFB"}>
-              {user?.name || " "}
+            <Typo size={24} fontWeight={"600"} color={"#F9FA"}>
+              {user?.name || "Your Name"}
             </Typo>
             <Typo size={15} color={colors.neutral400}>
-              {user?.email}
+              {user?.email || "your@email.com"}
             </Typo>
           </View>
         </View>
 
-        {/* account options */}
         <View style={styles.accountOptions}>
           {accountOptions.map((item, index) => (
             <Animated.View
@@ -96,13 +177,19 @@ const Profile = () => {
                 style={styles.flexRow}
                 onPress={() => handlePress(item)}
               >
-                <View style={[styles.listIcon, { backgroundColor: item?.bgColor }]}>
+                <View
+                  style={[styles.listIcon, { backgroundColor: item?.bgColor }]}
+                >
                   {item.icon}
                 </View>
                 <Typo size={16} style={{ flex: 1 }} fontWeight={"500"}>
                   {item.title}
                 </Typo>
-                <Icons.CaretRight size={verticalScale(20)} weight="bold" color={colors.white} />
+                <Icons.CaretRight
+                  size={verticalScale(20)}
+                  weight="bold"
+                  color={colors.white}
+                />
               </TouchableOpacity>
             </Animated.View>
           ))}
@@ -145,5 +232,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacingX._10,
+  },
+  profileImage: {
+    width: verticalScale(90),
+    height: verticalScale(90),
+    borderRadius: verticalScale(45),
+    borderWidth: 2,
+    borderColor: colors.neutral400,
   },
 });

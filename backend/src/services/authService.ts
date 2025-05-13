@@ -18,7 +18,7 @@ export interface LoginUserRequest {
 
 export interface LoginResponse {
   message: string;
-  token: string;
+  token?: string; // Made optional since it's not returned during registration now
   userId: number;
 }
 
@@ -51,17 +51,18 @@ export const registerUser = async (
     password: hashedPassword,
   });
 
-  // ✅ Generate JWT token after successful registration
-  const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, {
-    expiresIn: "1h",
-  });
+  // ✅ Commented out token generation during registration
+  // const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, {
+  //   expiresIn: "2h",
+  // });
 
   return {
     message: "Registration successful",
-    token,
+    // token,
     userId: user.id,
   };
 };
+
 
 /**
  * Login a user
@@ -85,7 +86,7 @@ export const loginUser = async (
 
   // Generate a JWT token
   const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, {
-    expiresIn: "1h",
+    expiresIn: "2h",
   });
 
   return {

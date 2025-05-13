@@ -91,27 +91,30 @@ const TransactionForm: React.FC = () => {
 <HomeHeader/>
 <View style={styles.container}>
     <View style={styles.form}>
-      <Text style={styles.title}>Select Category:</Text>
-      <DropdownComponent data={categories} value={selectedCategoryId} setValue={setSelectedCategoryId} placeholder="Select Category" />
+      <Text style={styles.title}>Velg kategori:</Text>
+      <DropdownComponent data={categories} value={selectedCategoryId} setValue={setSelectedCategoryId} placeholder="Velg kategori" />
 
       {selectedCategoryId && subCategories.length > 0 && (
         <>
-          <Text style={styles.title}>Select Subcategory:</Text>
-          <DropdownComponent data={subCategories} value={selectedSubCategory} setValue={setSelectedSubCategory} placeholder="Select Subcategory" />
+          <Text style={styles.title}>Velg Underkategori:</Text>
+          <DropdownComponent data={subCategories} value={selectedSubCategory} setValue={setSelectedSubCategory} placeholder="Velg Underkategori" />
         </>
       )}
 
-      <Text style={styles.title}>Amount:</Text>
-      <TextInput style={styles.input} keyboardType="numeric" value={amount} onChangeText={setAmount} placeholder="Enter amount" />
+      <Text style={styles.title}>Beløp:</Text>
+      <TextInput style={styles.input} keyboardType="numeric" value={amount} onChangeText={setAmount} placeholder="Skriv inn beløp"
+      placeholderTextColor={colors.primary}/>
 
-      <Text style={styles.title}>Transaction Date (YYYY-MM-DD):</Text>
-      <TextInput style={styles.input} value={transactionDate} onChangeText={setTransactionDate} placeholder="Enter date" />
+      <Text style={styles.title}>Transaksjonsdato (YYYY-MM-DD)</Text>
+      <TextInput style={styles.input} value={transactionDate} onChangeText={setTransactionDate} placeholder="Skriv inn dato"
+      placeholderTextColor={colors.primary}/>
 
       <Text style={styles.title}>Note:</Text>
-      <TextInput style={styles.input} value={note} onChangeText={setNote} placeholder="Enter note (optional)" />
+      <TextInput style={styles.input} value={note} onChangeText={setNote} placeholder="Skriv inn notat (valgfritt)"
+      placeholderTextColor={colors.primary} />
 
       <TouchableOpacity style={styles.btn} onPress={handleSubmit}>
-        <Text style={styles.btnText}>Submit Transaction</Text>
+        <Text style={styles.btnText}>Registrer Transaksjon</Text>
       </TouchableOpacity>
   
     </View>
@@ -125,25 +128,26 @@ const styles = StyleSheet.create({
 
   },
   container:{
-    
-    marginTop:50,
+  marginTop:50,
   justifyContent: 'flex-start',
   paddingTop: 40, 
   paddingHorizontal: 24,
   },
   form:{
-    
     padding:40,  
   },
   title:{fontSize:16,
-    color:'#000000'
+    fontWeight: 'bold',
+    color:colors.primary
   },
   input: {
-    height: 40,
+    height: 48,
     borderColor: '#ccc',
+    backgroundColor:colors.textLighter,
     borderWidth: 1,
     marginBottom: 10,
     paddingHorizontal: 8,
+    color:colors.primary
     //paddingVertical: 20
   },
   btn:{

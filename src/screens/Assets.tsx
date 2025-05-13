@@ -7,8 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 const Assets = () => {
   return (
     <SafeAreaView>
-      <Text>Formue</Text>
-      <HomeHeader/>
+     <HomeHeader/>
     </SafeAreaView>
   )
 }
