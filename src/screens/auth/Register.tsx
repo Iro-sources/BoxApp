@@ -70,10 +70,7 @@ const Register = () => {
               if (res.data.token) {
                 await AsyncStorage.setItem('token', res.data.token);
                 console.log("Token saved:", res.data.token);
-              } else {
-                console.warn("No token received from backend.");
-              }
-        
+              } 
               console.log("Registration successful");
               navigation.navigate("Login");
             })
@@ -91,7 +88,7 @@ const Register = () => {
                 style={{ flex: 1 }}
               >
                 <SafeAreaView style={styles.main}>
-                <View style={{ marginTop: 15}}>
+                <View style={{ marginTop: 15, alignItems:'center'}}>
                   <Title style={styles.appTitle} />
                 </View>
           <View>
@@ -103,7 +100,7 @@ const Register = () => {
                               >
                 <Text style={styles.cardTitle}>Sign-Up</Text> 
 
-                <Text style={styles.inputLabel}>Name</Text>   
+                <Text style={styles.inputLabel}>Navn</Text>   
                   <TextInput
                   icon={<Icons.At size={verticalScale(26)} color={colors.black} weight="fill" />}
                     placeholder='Fult navn'
@@ -111,24 +108,9 @@ const Register = () => {
                     value={name}
                     onChangeText={(txt: string) => setname(txt)}
                   />
-          
-          <View style={styles.fieldWrapper}> 
-          <Text style={styles.inputLabel}>Phone number</Text>   
-                  <TextInput
-                  icon={<Icons.At size={verticalScale(26)} color={colors.black} weight="fill" />}
-                  placeholder='MobilNummer'
-                  style={styles.input}
-                  value={phoneNumber}
-                  onChangeText={isValidPhoneNumber}
-                  />
-                  {!isValidPhoneNumber && phoneNumber.length > 0 && (
-                    <Text style={{ color: 'red', marginLeft: 20 }}>
-                      Enter a valid phone number
-                    </Text>
-                  )}
-</View>
+        
                 <View style={styles.fieldWrapper}>
-                <Text style={styles.inputLabel}>Email</Text>   
+                <Text style={styles.inputLabel}>E-post</Text>   
                   <TextInput
                   icon={<Icons.At size={verticalScale(26)} color={colors.black} weight="fill" />}
                     placeholder='E-post'
@@ -143,8 +125,24 @@ const Register = () => {
                   )}
                   </View>
 
+                  <View style={styles.fieldWrapper}> 
+          <Text style={styles.inputLabel}>Telefonnummer</Text>   
+                  <TextInput
+                  icon={<Icons.At size={verticalScale(26)} color={colors.black} weight="fill" />}
+                  placeholder='MobilNummer'
+                  style={styles.input}
+                  value={phoneNumber}
+                  onChangeText={isValidPhoneNumber}
+                  />
+                  {!isValidPhoneNumber && phoneNumber.length > 0 && (
+                    <Text style={{ color: 'red', marginLeft: 20 }}>
+                      Enter a valid phone number
+                    </Text>
+                  )}
+</View>
+
                   <View style={styles.fieldWrapper}>
-  <Text style={styles.inputLabel}>Date of Birth</Text>
+  <Text style={styles.inputLabel}>Fødselsdato</Text>
   <TextInput
     placeholder="YYYY-MM-DD"
     style={styles.input}
@@ -155,7 +153,7 @@ const Register = () => {
 
 
                   <View style={styles.fieldWrapper}>  
-                  <Text style={styles.inputLabel}>Password</Text>
+                  <Text style={styles.inputLabel}>Passord</Text>
                   <TextInput
                   icon={<Icons.Lock size={verticalScale(26)} color={colors.black}
                   weight="fill" />}
@@ -179,9 +177,9 @@ const Register = () => {
                     </View>
           
                   <Text style={styles.btnTxt}>
-                    Already have an account?{' '}
+                  Har du allerede en konto?{' '}
                     <Text
-                      style={styles.btn}
+                      style={styles.loginLink}
                       onPress={() => navigation.navigate("Login")}
                     >
                       Login
@@ -210,17 +208,19 @@ const styles = StyleSheet.create({
         fontSize: 55,
         fontWeight: '800',
         color: '#2F2E41',
+        marginBottom:20
       },
       input: {
         width: 319,
         height: 47,
-        paddingTop: 10,
+        paddingTop: 5,
         fontSize: 16,
         borderRadius: 8,
         backgroundColor: colors.white,
+        color: colors.black,
         marginBottom: 15,
         borderWidth: 1,
-        borderColor: '#ccc', // or colors.gray if you have one
+        borderColor: '#ccc', 
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.1,
@@ -273,8 +273,8 @@ const styles = StyleSheet.create({
         marginTop: 20,
         fontWeight: "600"
     },
-    btn: {
-        color: "#000000",
+    loginLink: {
+        color: colors.primary,
         fontSize: 16,
         fontWeight: "600"
     },

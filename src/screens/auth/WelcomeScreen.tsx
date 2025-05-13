@@ -1,170 +1,158 @@
-import { View, StyleSheet, TouchableOpacity, Image, StatusBar, Text } from "react-native";
 import React from "react";
-import ScreenWrapper from "../../components/ScreenWrapper";
-import { colors, spacingX, spacingY } from "../../assets/constants/theme";
-import Typo from "../../components/Typo";
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  Text,
+  ScrollView,
+  SafeAreaView,
+} from "react-native";
 import { useNavigation } from "@react-navigation/native";
+
+import ScreenWrapper from "../../components/ScreenWrapper";
+import { colors } from "../../assets/constants/theme";
+import Typo from "../../components/Typo";
 import Title from "../../components/Title";
 
-
-
-const WelcomePage = () => {
+const WelcomePage = (): JSX.Element => {
   const navigation = useNavigation();
 
   return (
-    <ScreenWrapper>
-      <View style={styles.container}>
+    <SafeAreaView style={styles.safeArea}>
+      <ScreenWrapper>
+        <View style={styles.container}>
+          <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+            <Image
+              source={require("../../assets/images/LogoUpdated_01.png")}
+              style={styles.positionedImage}
+              resizeMode="contain"
+            />
 
-<View> 
-      {/* Figma Positioned Image */}
-<Image
-  source={require("../../assets/images/savings.png")}
-  style={styles.positionedImage}
-  resizeMode="contain"
-/>
-</View>
+            <View style={styles.infoBlock}>
+              <Typo fontWeight="500" size={16} color={colors.titleColor}>
+                Velkommen til
+              </Typo>
 
-<View style={styles.infoBlock}>
+              <Title style={{ alignSelf: "flex-start" }} text="" />
 
-  <Typo fontWeight="500" size={16} color={colors.titleColor}>
-    Welcome To
-  </Typo>
- <Title style={styles.flowTitle}/>
+              <View style={{ marginTop: 45 }}>
+                <Text style={styles.headline}>
+                  Din smarte økonomipartner {"\n"}
+                  <Text style={styles.headlineBlue}>
+                    Få full kontroll over pengene dine!
+                  </Text>
+                </Text>
 
+                <Text style={styles.paragraph}>
+                  Bygg rikdom – og nå målene dine.{"\n"}
+                  Alt samlet i én enkel og vakker app.
+                </Text>
 
- <View style={{marginTop:50}}>   
-  <Text style={styles.headline}>
-    Where You can{"\n"}
-    <Text style={styles.headlineBlue}>Track Your Finances,</Text>{"\n"}
-    & Level Up Your Wealth!
-  </Text>
+                <View style={{ alignItems: "center", marginTop: 10 }}>
+                  <TouchableOpacity
+                    style={styles.ctaButton}
+                    onPress={() => navigation.navigate("Register" as never)}
+                  >
+                    <Typo size={18} color={colors.white} fontWeight="600">
+                      Kom i gang
+                    </Typo>
+                  </TouchableOpacity>
 
-  <Text style={styles.paragraph}>
-    Manage your income, expenses, investments, and{"\n"}
-    more all in one place with ease and clarity.
-  </Text>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      marginTop: 5,
+                    }}
+                  >
+                    <View style={styles.solidLine} />
+                    <View style={styles.dot} />
+                  </View>
+                </View>
+              </View>
+            </View>
+          </ScrollView>
 
-        {/* Bottom CTA Button */}
-        <View style={{ alignItems: "center", marginTop: 10 }}>     
-          <TouchableOpacity style={styles.ctaButton}
-          onPress={() => navigation.navigate("Register")}>
-             <Typo size={18} color={colors.white} fontWeight="600">
-      Get Started
-    </Typo>
-</TouchableOpacity>
- {/* Gradient Line */}
- <View style={{ flexDirection: 'row', alignItems: 'center', marginTop:5}}>
-  
-  <View style={styles.solidLine} />
-  
-  <View style={styles.dot} />
-</View>
-          </View>
-          </View>
-
-          </View>
-          
           <View style={styles.footer} />
-      </View>
-    </ScreenWrapper>
+        </View>
+      </ScreenWrapper>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
-    width:"100%",
-    height: 852,
     backgroundColor: "#F9FAFB",
   },
-
+  container: {
+    flex: 1,
+    backgroundColor: "#F9FAFB",
+  },
+  scrollContent: {
+    paddingBottom: 24,
+  },
   positionedImage: {
     width: 300,
     height: 241,
-    position: "absolute",
-    top: 69,
-    left: 47,
+    alignSelf: "center",
+    marginTop: 25,
   },
   infoBlock: {
-    width: 356,
-    height: 460,
-    left:19,
     backgroundColor: colors.white,
     borderRadius: 16,
+    marginHorizontal: 24,
+    marginTop: 24,
+    padding: 24,
     shadowColor: "#000",
-    shadowOpacity: 2,
-    marginTop: 340,
-    paddingTop:15,
-    paddingHorizontal: 24,
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
     alignItems: "flex-start",
   },
-  flowTitle: {
-  alignItems: "flex-start"
-   
-  },
-  
   headline: {
     fontSize: 26,
     fontWeight: "700",
-    textAlign: "left",
     color: "#1E3A8A",
+    textAlign: "left",
   },
-  
   headlineBlue: {
-    fontWeight: "700",
     fontSize: 26,
-    color: "#60A5FA", // Tailwind blue-500 or your Figma color
+    fontWeight: "700",
+    color: "#60A5FA",
   },
-  
   paragraph: {
-    height:60,
     fontWeight: "500",
     fontSize: 16,
     color: "#323232",
+    marginTop: 8,
     textAlign: "left",
-    marginTop: 12,
-  
   },
-  
   ctaButton: {
     width: 300,
     height: 72,
-    borderRadius: 36, // Half of height for pill shape
+    borderRadius: 36,
     backgroundColor: colors.primary,
-    justifyContent: "center", // Vertically center content
-  alignItems: "center", 
-  },
-  
-  ctaText: {
-    height:16,
-    color: "#FFFFFF",
-    fontSize: 16,
-    textAlign: "center",
+    justifyContent: "center",
     alignItems: "center",
-    alignContent: "center"
-  }, 
+  },
   solidLine: {
-    height: 5, // thickness of the line
-    width: 43, // length of the line
-    backgroundColor: '#040273', // or any color you want
-     // slight rounding if desired
-    marginTop: 12, // spacing from the button
+    height: 5,
+    width: 43,
+    backgroundColor: "#040273",
+    marginTop: 12,
   },
   dot: {
     width: 5,
     height: 5,
-    //borderRadius: 4,
-    backgroundColor: '#040273',
+    backgroundColor: "#040273",
     marginTop: 12,
     marginLeft: 5,
   },
-  footer:{
-    width: "100%",
+  footer: {
     height: 12,
     backgroundColor: colors.footerColor,
-    position: "absolute",
-    bottom: 0,
-    left: 0
+    width: "100%",
   },
 });
 

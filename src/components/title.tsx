@@ -4,28 +4,29 @@ import { scale } from 'react-native-size-matters';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../assets/constants/theme';
 
-const Title = ({ style }) => {
+const Title = ({ text, style }: { text: string; style?: any }) => {
   return (
-    <SafeAreaView>
+    <SafeAreaView style={style}>
       <View style={styles.row}>
-        <Text style={[styles.title, style]}>BØX</Text>
+        <Text style={styles.title}>BØX</Text>
       </View>
     </SafeAreaView>
   );
 };
 
+
 const styles = StyleSheet.create({
 
   title: {
-    width: 280,
+    width: 120,
     fontFamily: 'Inter',
     fontWeight: '800',
-    fontSize: 60,
-    lineHeight: 68, // 👈 helps show full text height
+    fontSize: 50,
     textAlign: 'center',
     letterSpacing: 3,
     color: colors.titleColor,
-    paddingBottom: 10, // 👈 optional boost
+    marginTop:5,
+    paddingBottom:4, 
   }
   
 });
