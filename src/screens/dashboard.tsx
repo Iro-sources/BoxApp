@@ -105,7 +105,7 @@ const Dashboard = () => {
                         <View style={styles.overViewSection}>
                             <PieChart
                                 data={CHART_DATA}
-                                radius={hp(6)}
+                                radius={hp(8)}
                                 initialAngle={0}
                                 showTooltip={true}
                             />
@@ -177,9 +177,11 @@ const Dashboard = () => {
 export default Dashboard
 
 const styles = StyleSheet.create({
-    main: { flex: 1, backgroundColor: colors.white},
+    main: { flex: 1, backgroundColor: colors.white,
+       
+    },
     overViewContainer: {
-        backgroundColor: "#e6e7eb",
+        backgroundColor: colors.textLighter,
         width: '90%',
         alignSelf: 'center',
         marginVertical: hp(2),
@@ -189,7 +191,7 @@ const styles = StyleSheet.create({
     },
     overViewTxt: {
         fontSize: 13,
-        color: "#3a4660",
+        color: colors.primary,
         fontWeight: '500',
         marginBottom: hp(1)
     },
@@ -217,7 +219,7 @@ const styles = StyleSheet.create({
         marginRight: 5
     },
     typeTxt: {
-        color: "#a8a9ad",
+        color: colors.textLight,
         fontSize: 12
     },
     row2: {
@@ -229,7 +231,7 @@ const styles = StyleSheet.create({
     },
     filterTxt: {
         fontSize: 13,
-        color: "#3a4660",
+        color: colors.primary,
         fontWeight: '500',
     },
     chipsContainer: {
@@ -243,18 +245,18 @@ const styles = StyleSheet.create({
     chip: {
         borderWidth: 1,
         borderRadius: 30,
-        borderColor: "#a8a9ad",
+        borderColor: colors.textLight,
         paddingHorizontal: 12,
         paddingVertical: 3
     },
     chipTxt: {
-        color: "#a8a9ad",
+        color: colors.textLight,
         fontSize: 11
     },
     item: {
         width: '90%',
         alignSelf: "center",
-        backgroundColor: "#e6e7eb",
+        backgroundColor: colors.textLighter,
         paddingHorizontal: "3%",
         paddingVertical: hp(1),
         borderRadius: 7,

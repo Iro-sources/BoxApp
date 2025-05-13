@@ -1,13 +1,13 @@
 import {scale, verticalScale} from '../../utils/styling'
 
 export const colors = { 
-  primary: "#1E3A8A",
+  primary: "#1E3A8A", 
   titleColor: "#2F2E41",
   primaryLight: "#60A5FA",
   primaryDark: "#040273",
   text: "#fff",
-  textLight: "#9E9E9E",
-  textLighter: "#d4d4d4",
+  textLight: "#9E9E9E", 
+  textLighter: "#E5E7EB",
   white: "#FFFFFF",
   black: "#000",
   rose: "#ef4444",

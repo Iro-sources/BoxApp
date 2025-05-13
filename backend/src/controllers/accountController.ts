@@ -13,8 +13,6 @@ export const accountController = {
 if (!name || isNaN(parsedAmount)) {
   return res.status(400).json({ message: "Name and valid amount are required" });
 }
-
-
     const wallet = await accountService.createWallet({ name, amount, user_id });
     res.status(201).json(wallet);
   } catch (error) {

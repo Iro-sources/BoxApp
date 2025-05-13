@@ -40,13 +40,24 @@ const SubCategory = () => {
   }, [category?.id]);
 
   const getSubCategories = async () => {
-    try {
-      const response = await axios.get(`${API_URL}/api/subcategories?category_id=${category.id}`);
-      setCustomSubCategories(response.data);  // Assuming the response is an array of subcategories
-    } catch (error) {
-      console.error('Error fetching subcategories:', error);
-    }
-  };
+  try {
+    const token = await AsyncStorage.getItem('token'); // Or however you store it
+
+    const response = await axios.get(
+      `${API_URL}/api/subcategories?category_id=${category.id}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    setCustomSubCategories(response.data);
+  } catch (error) {
+    console.error('Error fetching subcategories:', error);
+  }
+};
+
 
   const handleAdd = async () => {
     if (!subCategoryName) {
