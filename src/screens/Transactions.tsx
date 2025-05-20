@@ -1,6 +1,8 @@
+// imports remain unchanged
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, Button, Alert, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, TextInput, Button, Alert, StyleSheet, TouchableOpacity, FlatList } from 'react-native';
 import axios from 'axios';
+import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DropdownComponent from '../components/CategoryDropdown';
 import { API_URL } from '../config';
@@ -9,9 +11,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import HomeHeader from '../components/HomeHeader';
 import WalletDropdown from '../components/WalletDropDown';
 import Account from './Account';
-
+import { Transaction, useTransactionContext } from '../context/TransactionContext';
 
 const TransactionForm: React.FC = () => {
+  const { addTransaction } = useTransactionContext();
+  const navigation = useNavigation();
+
   const [categories, setCategories] = useState<{ label: string; value: string }[]>([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
   const [subCategories, setSubCategories] = useState<{ label: string; value: string }[]>([]);
@@ -20,7 +25,8 @@ const TransactionForm: React.FC = () => {
   const [amount, setAmount] = useState('');
   const [transactionDate, setTransactionDate] = useState('');
   const [note, setNote] = useState('');
-
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -36,9 +42,9 @@ const TransactionForm: React.FC = () => {
     };
 
     fetchCategories();
+    fetchAllTransactions();
   }, []);
 
- 
   useEffect(() => {
     const fetchSubCategories = async () => {
       if (!selectedCategoryId) return;
@@ -61,84 +67,119 @@ const TransactionForm: React.FC = () => {
     fetchSubCategories();
   }, [selectedCategoryId]);
 
-  
-  const fetchWallets = async () => {
+  const fetchAllTransactions = async () => {
     try {
       const token = await AsyncStorage.getItem('token');
-      const response = await axios.get(`${API_URL}/api/wallets`, {
+      const res = await axios.get(`${API_URL}/api/transactions`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      return response.data;
-    } catch (error) {
-      console.error('Failed to fetch wallets:', error);
-      return [];
+      setTransactions(res.data);
+    } catch (err) {
+      console.error('Failed to fetch transactions:', err);
     }
   };
 
   const handleSubmit = async () => {
-  if (
-    !selectedWallet ||
-    !selectedCategoryId ||
-    !selectedSubCategory ||
-    !amount ||
-    !transactionDate
-  ) {
-    Alert.alert('Oops!', 'Alle felt må fylles ut ✍️');
-    return;
-  }
+    if (
+      !selectedWallet ||
+      !selectedCategoryId ||
+      !selectedSubCategory ||
+      !amount ||
+      !transactionDate
+    ) {
+      Alert.alert('Oops!', 'Alle felt må fylles ut ✍️');
+      return;
+    }
 
-  const numericAmount = parseFloat(amount);
+    const numericAmount = parseFloat(amount);
 
-  if (selectedWallet.amount < numericAmount) {
-    Alert.alert('Feil', 'Du har ikke nok saldo i denne kontoen.');
-    return;
-  }
+    if (isNaN(numericAmount) || numericAmount <= 0) {
+      Alert.alert('Feil', 'Beløpet må være et gyldig tall.');
+      return;
+    }
 
-  try {
-    const token = await AsyncStorage.getItem('token');
-    console.log("Token:", token);
+    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+    if (!dateRegex.test(transactionDate)) {
+      Alert.alert('Feil', 'Datoen må være i formatet YYYY-MM-DD.');
+      return;
+    }
 
-    // Post transaction data
-    await axios.post(
-      `${API_URL}/api/transactions`,
-      {
-        name: selectedWallet.name,
-        subcategory_id: selectedSubCategory,
-        amount: numericAmount,
-        transaction_date: transactionDate,
-        note,
-        wallet_id: selectedWallet.id,
-      },
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
+    try {
+      const token = await AsyncStorage.getItem('token');
+      if (!token) throw new Error('No token found');
 
-    Alert.alert('Suksess', 'Transaksjonen er registrert!');
+      if (editingId !== null) {
+        // Update existing transaction
+        await axios.put(
+          `${API_URL}/api/transactions/${editingId}`,
+          {
+            account_id: selectedWallet.id,
+            categoryId: selectedCategoryId,
+            subcategory_id: selectedSubCategory,
+            amount: numericAmount,
+            transaction_date: transactionDate,
+            note,
+          },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        Alert.alert('Oppdatert', 'Transaksjonen er oppdatert!');
+      } else {
+        // Create new transaction
+        await axios.post(
+          `${API_URL}/api/transactions`,
+          {
+            account_id: selectedWallet.id,
+            categoryId: selectedCategoryId,
+            subcategory_id: selectedSubCategory,
+            amount: numericAmount,
+            transaction_date: transactionDate,
+            note,
+          },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        Alert.alert('Suksess', 'Transaksjonen er registrert!');
+      }
 
-    // Reset form fields
-    setAmount('');
-    setTransactionDate('');
-    setNote('');
+      fetchAllTransactions();
+      resetForm();
+    } catch (error) {
+      Alert.alert('Feil', 'Kunne ikke registrere/oppdatere transaksjonen.');
+      console.error(error);
+    }
+  };
+
+  const resetForm = () => {
     setSelectedCategoryId('');
     setSelectedSubCategory('');
     setSelectedWallet(null);
+    setAmount('');
+    setTransactionDate('');
+    setNote('');
+    setEditingId(null);
+  };
 
-    // Update the wallet balance
-    const updatedWallet = {
-      ...selectedWallet,
-      amount: selectedWallet.amount - numericAmount,  // Manually update the balance
-    };
+  const handleEdit = (transaction: any) => {
+    setSelectedWallet({ id: transaction.account_id, amount: transaction.amount } as Account);
+    setSelectedCategoryId(transaction.category_id.toString());
+    setSelectedSubCategory(transaction.subcategory_id.toString());
+    setAmount(transaction.amount.toString());
+    setTransactionDate(transaction.transaction_date.split('T')[0]);
+    setNote(transaction.note || '');
+    setEditingId(transaction.id);
+  };
 
-    setSelectedWallet(updatedWallet);  // Update the selected wallet in state
-
-    // Optionally, re-fetch wallets to reflect any backend changes
-    // fetchWallets();  // Uncomment if you have a fetchWallets function
-
-  } catch (err) {
-    console.error('Transaction error', err);
-    Alert.alert('Feil', 'Kunne ikke registrere transaksjonen.');
-  }
-};
-
+  const handleDelete = async (id: number) => {
+    try {
+      const token = await AsyncStorage.getItem('token');
+      await axios.delete(`${API_URL}/api/transactions/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      Alert.alert('Slettet', 'Transaksjonen er slettet!');
+      fetchAllTransactions();
+    } catch (err) {
+      Alert.alert('Feil', 'Kunne ikke slette transaksjonen.');
+    }
+  };
 
   return (
     <View style={styles.main}>
@@ -187,53 +228,83 @@ const TransactionForm: React.FC = () => {
           />
 
           <TouchableOpacity style={styles.btn} onPress={handleSubmit}>
-            <Text style={styles.btnText}>Registrer Transaksjon</Text>
+            <Text style={styles.btnText}>{editingId ? 'Oppdater Transaksjon' : 'Registrer Transaksjon'}</Text>
           </TouchableOpacity>
         </View>
+
+        {/* List of transactions */}
+        <FlatList
+          data={transactions}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={({ item }) => (
+            <View style={styles.transactionItem}>
+              <Text style={styles.transactionText}>💰 {item.amount} | 🗓️ {item.transaction_date.split('T')[0]}</Text>
+              <View style={styles.actionButtons}>
+                <Button title="✏️" onPress={() => handleEdit(item)} />
+                <Button title="🗑️" color="red" onPress={() => handleDelete(item.id)} />
+              </View>
+            </View>
+          )}
+        />
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  main:{
-    backgroundColor:colors.white
+  main: {
+    backgroundColor: colors.white,
+    flex: 1
   },
-  container:{
-  backgroundColor:colors.white,
-  marginTop:20,
-  justifyContent: 'flex-start',
-  paddingTop: 40, 
-  paddingHorizontal: 24,
+  container: {
+    backgroundColor: colors.white,
+    marginTop: 20,
+    paddingTop: 10,
+    paddingHorizontal: 24,
   },
-  form:{
-    padding:40,  
+  form: {
+    paddingBottom: 20,
   },
-  title:{fontSize:16,
+  title: {
+    fontSize: 16,
     fontWeight: 'bold',
-    color:colors.primary
+    color: colors.primary,
   },
   input: {
     height: 48,
     borderColor: '#ccc',
-    backgroundColor:colors.textLighter,
+    backgroundColor: colors.textLighter,
     borderWidth: 1,
     marginBottom: 10,
     paddingHorizontal: 8,
-    color:colors.primary
-    //paddingVertical: 20
+    color: colors.primary,
   },
-  btn:{
-    backgroundColor:colors.primary,
+  btn: {
+    backgroundColor: colors.primary,
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
     marginTop: 15,
   },
-  btnText:{
-    color:colors.white,
+  btnText: {
+    color: colors.white,
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  transactionItem: {
+    paddingVertical: 10,
+    borderBottomColor: '#eee',
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  transactionText: {
+    fontSize: 14,
+    color: colors.primary,
+  },
+  actionButtons: {
+    flexDirection: 'row',
+    gap: 10,
   }
 });
 

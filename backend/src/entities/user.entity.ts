@@ -4,7 +4,11 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  JoinColumn,
+  OneToOne,
+  OneToMany,
 } from "typeorm";
+import { Account } from "./account.entity";
 
 @Entity("users")
 export class User {
@@ -34,4 +38,9 @@ export class User {
 
   @UpdateDateColumn()
   updated_at: Date;
+
+  @OneToMany(() => Account, account => account.user)
+  account: Account[];
+
+
 }

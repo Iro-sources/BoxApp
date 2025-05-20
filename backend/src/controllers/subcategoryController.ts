@@ -24,21 +24,25 @@ export const subcategoryController = {
    * Get subcategories by category ID
    */
   getSubcategoriesByCategoryId: async (
-    req: Request,
-    res: Response
-  ): Promise<void> => {
-    try {
-      const categoryId = parseInt(req.params.categoryId);
-      const subcategories =
-        await subcategoryService.getSubcategoriesByCategoryId(categoryId);
-      res.json(subcategories);
-    } catch (error) {
-      console.error("Error retrieving subcategories:", error);
-      res
-        .status(500)
-        .json({ message: "Error retrieving subcategories", error });
+  req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    const categoryId = parseInt(req.params.categoryId);
+    if (isNaN(categoryId)) {
+      res.status(400).json({ message: "Invalid or missing categoryId param" });
+      return;
     }
-  },
+
+    const subcategories =
+      await subcategoryService.getSubcategoriesByCategoryId(categoryId);
+
+    res.json(subcategories);
+  } catch (error) {
+    console.error("Error retrieving subcategories:", error);
+    res.status(500).json({ message: "Error retrieving subcategories", error });
+  }
+},
 
   /**
    * Get a subcategory by ID

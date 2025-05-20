@@ -12,7 +12,6 @@ import axios from 'axios'
 import { API_URL } from '../config'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
-
 interface SubCategory {
   id: number;
   category_id: number;

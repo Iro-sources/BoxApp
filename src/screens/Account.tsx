@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
@@ -7,6 +7,7 @@ import { colors } from '../assets/constants/theme';
 import HomeHeader from '../components/HomeHeader';
 import ModalAccount from '../components/ModalAccount';
 import { useFocusEffect } from '@react-navigation/native';
+
 
 interface Account {
   id: number;
@@ -27,21 +28,18 @@ const fetchWallets = async () => {
       headers: { Authorization: `Bearer ${token}` },
     });
 
-    const { wallets } = response.data;
-
-    // Log the first wallet in the list to inspect the full structure
-    console.log("Fetched wallets:", wallets); // ✅ Debug
-
-   const walletsWithValidAmount = wallets.map((wallet: any) => ({
-  ...wallet,
-  amount: wallet.amount != null && !isNaN(wallet.amount) ? Number(wallet.amount) : 0,
-}));
+    const walletsWithValidAmount = response.data.wallets?.map((wallet: any) => ({
+      id: wallet.walletId,
+      name: wallet.walletName,
+      amount: wallet.balance != null && !isNaN(wallet.balance) ? Number(wallet.balance) : 0,
+    })) || [];
 
     setWallets(walletsWithValidAmount);
   } catch (error) {
     console.error('Error fetching wallets:', error);
   }
 };
+
 
 const handleCreateWallet = async (name: string, amount: number) => {
   console.log('handleCreateWallet called with:', name, amount); // Debug log
@@ -69,7 +67,7 @@ const handleCreateWallet = async (name: string, amount: number) => {
 };
 
 useFocusEffect(
-  React.useCallback(() => {
+  useCallback(() => {
     console.log('Fetching wallets on screen focus'); // Debug log
     fetchWallets();
   }, [])
@@ -87,7 +85,7 @@ useFocusEffect(
 ) : (
   <FlatList
     data={wallets}
-    keyExtractor={(item) => item.id.toString()}
+    keyExtractor={(item) => (item?.id ?? Math.random()).toString()}
     renderItem={({ item }) => (
       <View style={styles.walletCard}>
         <Text style={styles.walletName}>{item.name}</Text>

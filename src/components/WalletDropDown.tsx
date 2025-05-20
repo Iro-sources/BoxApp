@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import DropdownComponent from './CategoryDropdown';
@@ -28,12 +28,14 @@ const WalletDropDown = ({ selectedWallet, setSelectedWallet }: WalletDropDownPro
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      const walletsWithValidAmount = response.data.wallets.map((wallet: any) => ({
-        ...wallet,
-        amount: wallet.amount != null && !isNaN(wallet.amount) ? Number(wallet.amount) : 0,
-      }));
+      // ✅ Transform API data to match your Wallet interface
+      const formattedWallets: Wallet[] = response.data.wallets?.map((wallet: any) => ({
+        id: wallet.walletId,
+        name: wallet.walletName,
+        amount: wallet.balance != null && !isNaN(wallet.balance) ? Number(wallet.balance) : 0,
+      })) || [];
 
-      setWallets(walletsWithValidAmount);
+      setWallets(formattedWallets);
     } catch (error) {
       console.error('Error fetching wallets:', error);
     }
@@ -45,10 +47,9 @@ const WalletDropDown = ({ selectedWallet, setSelectedWallet }: WalletDropDownPro
 
   const dropdownItems = wallets.map((wallet) => ({
     label: wallet.name,
-    value: wallet.id.toString(), // ensure it's a string if that's what your DropdownComponent expects
+    value: wallet.id.toString(),
   }));
 
-  // Set selected wallet when dropdown value changes
   const handleDropdownChange = (value: string) => {
     const wallet = wallets.find((w) => w.id.toString() === value);
     setSelectedWallet(wallet || null);
@@ -58,8 +59,8 @@ const WalletDropDown = ({ selectedWallet, setSelectedWallet }: WalletDropDownPro
     <View>
       <DropdownComponent
         data={dropdownItems}
-        value={selectedWallet ? selectedWallet.id.toString() : ''}
-        setValue={handleDropdownChange} 
+        value={selectedWallet?.id?.toString() || ''}
+        setValue={handleDropdownChange}
       />
     </View>
   );

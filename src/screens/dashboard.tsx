@@ -1,3 +1,4 @@
+
 import { FlatList, Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useState } from 'react'
 import HomeHeader from '../components/HomeHeader'
@@ -83,8 +84,7 @@ const Dashboard = () => {
           default: return 0
       }
   }
-
-
+  
     const CHART_DATA = [
         { value: getTotalAmount("INCOME"), color: categoryColors.INCOME },
         { value: getTotalAmount("EXPENSE"), color: categoryColors.EXPENSE },
@@ -105,7 +105,7 @@ const Dashboard = () => {
                         <View style={styles.overViewSection}>
                             <PieChart
                                 data={CHART_DATA}
-                                radius={hp(8)}
+                                radius={hp(6)}
                                 initialAngle={0}
                                 showTooltip={true}
                             />
@@ -164,7 +164,7 @@ const Dashboard = () => {
                                 {getIcon(item.key)}
                             </View>
                             <Text style={styles.itemType}>{item.name}</Text>
-                            <Text style={styles.itemAmount}>${getTotalAmount(item.key)}</Text>
+                              <Text style={styles.itemAmount}>Kr {getTotalAmount(item.key)}</Text>
                         </TouchableOpacity>
                     )}
                     ItemSeparatorComponent={() => <View style={{ height: hp(1) }} />}
@@ -177,11 +177,9 @@ const Dashboard = () => {
 export default Dashboard
 
 const styles = StyleSheet.create({
-    main: { flex: 1, backgroundColor: colors.white,
-       
-    },
+    main: { flex: 1, backgroundColor: colors.white},
     overViewContainer: {
-        backgroundColor: colors.textLighter,
+        backgroundColor: "#e6e7eb",
         width: '90%',
         alignSelf: 'center',
         marginVertical: hp(2),
@@ -191,7 +189,7 @@ const styles = StyleSheet.create({
     },
     overViewTxt: {
         fontSize: 13,
-        color: colors.primary,
+        color: "#3a4660",
         fontWeight: '500',
         marginBottom: hp(1)
     },
@@ -219,7 +217,7 @@ const styles = StyleSheet.create({
         marginRight: 5
     },
     typeTxt: {
-        color: colors.textLight,
+        color: "#a8a9ad",
         fontSize: 12
     },
     row2: {
@@ -231,7 +229,7 @@ const styles = StyleSheet.create({
     },
     filterTxt: {
         fontSize: 13,
-        color: colors.primary,
+        color: "#3a4660",
         fontWeight: '500',
     },
     chipsContainer: {
@@ -245,18 +243,18 @@ const styles = StyleSheet.create({
     chip: {
         borderWidth: 1,
         borderRadius: 30,
-        borderColor: colors.textLight,
+        borderColor: "#a8a9ad",
         paddingHorizontal: 12,
         paddingVertical: 3
     },
     chipTxt: {
-        color: colors.textLight,
+        color: "#a8a9ad",
         fontSize: 11
     },
     item: {
         width: '90%',
         alignSelf: "center",
-        backgroundColor: colors.textLighter,
+        backgroundColor: "#e6e7eb",
         paddingHorizontal: "3%",
         paddingVertical: hp(1),
         borderRadius: 7,

@@ -22,6 +22,14 @@ const App = () => {
   )
 }
 
+  {/* <AuthProvider> 
+  <NavigationContainer>
+    <TransactionProvider>
+      <Main />
+    </TransactionProvider>
+  </NavigationContainer>
+</AuthProvider> */}
+
 export default App
 
 const styles = StyleSheet.create({})

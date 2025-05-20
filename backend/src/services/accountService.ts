@@ -1,4 +1,4 @@
-import { Account, accountRepo } from "../entities";
+import { Account, accountRepo, userRepo } from "../entities";
 
 // Data Transfer Object for creating an account
 export interface CreateAccountDto {
@@ -9,28 +9,30 @@ export interface CreateAccountDto {
 
 export const accountService = {
   // Fetch wallets for a specific user
-  getWalletsByUser: async (userId: number): Promise<Account[]> => {
-  const wallets = await accountRepo.find({
-    where: { user: { id: userId } },
-    relations: ["user"],
-  });
+  getWalletsByUser: async (userId: number) => {
+    const user = await userRepo.findOne({
+      where: { id: userId },
+      relations: ["account"], 
+    });
 
-  // Log the fetched wallets to check the amount value
-  console.log('Fetched wallets:', wallets);
+    if (!user || !user.account) return [];
 
-  return wallets;
-},
+    return user.account.map(wallet => ({
+      userId: user.id,
+      walletId: wallet.id,
+      walletName: wallet.name,
+      balance: wallet.amount,
+    }));
+  },
 
-  
   // Create a new wallet (account)
   createWallet: async (data: CreateAccountDto): Promise<Account> => {
-    // Link the wallet with the user by using user_id
     const wallet = accountRepo.create({
       name: data.name,
       amount: data.amount,
       user: { id: data.user_id }, // Link to user
     });
-    return accountRepo.save(wallet); // Save the wallet to the database
+    return accountRepo.save(wallet);
   },
 
   // Get wallet by ID
@@ -49,13 +51,13 @@ export const accountService = {
     });
 
     if (!wallet || wallet.user.id !== data.user_id) {
-      return null; // Return null if wallet doesn't belong to the user
+      return null;
     }
 
     if (data.name !== undefined) wallet.name = data.name;
     if (data.amount !== undefined) wallet.amount = data.amount;
 
-    return accountRepo.save(wallet); // Save the updated wallet
+    return accountRepo.save(wallet);
   },
 
   // Delete an existing wallet
@@ -69,10 +71,14 @@ export const accountService = {
     });
 
     if (!wallet || wallet.user.id !== user_id) {
-      return false; // Return false if wallet doesn't belong to the user
+      return false;
     }
 
-    await accountRepo.remove(wallet); // Remove the wallet from the database
+    await accountRepo.remove(wallet);
     return true;
   },
 };
+
+export function getWalletById(wallet_id: any) {
+  throw new Error("Function not implemented.");
+}

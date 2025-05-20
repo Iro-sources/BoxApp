@@ -24,7 +24,6 @@ const Login = () => {
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>
     ('');
-    //const [rememberMe, setRememberMe] = useState('');
     const [isLoading, setisLoading] = useState(false);
 
     const handleLogin = async (): Promise<void> => {
