@@ -1,9 +1,12 @@
-import {Entity,
-    PrimaryGeneratedColumn,
-    Column,
-    ManyToOne,
-    JoinColumn,} from "typeorm";
-import { User } from "./user.entity"; 
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  OneToOne,
+  JoinColumn,
+} from "typeorm";
+import { User } from "./user.entity";
 
 @Entity("account")
 export class Account {
@@ -16,7 +19,10 @@ export class Account {
   @Column("decimal", { precision: 10, scale: 2, default: 0.0 })
   amount: number;
 
-  @ManyToOne(() => User)
-  @JoinColumn({ name: "user_id" })
-  user: User;
+ @ManyToOne(() => User, user => user.account, { onDelete: 'CASCADE' })
+ user: User;
+  transactions: any;
+
+
+
 }

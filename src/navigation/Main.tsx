@@ -172,7 +172,6 @@ const CustomTabBar = ({ state, descriptors, navigation }: any) => {
       color={isFocused ? colors.primary : colors.white}
     />
   );           
-                
                             case "Tab3":
                                 return (
                                     <Image
@@ -201,7 +200,6 @@ const CustomTabBar = ({ state, descriptors, navigation }: any) => {
   );
 
 return 
-
            case "Tab5":
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center' }}>
@@ -225,10 +223,8 @@ return
       )}
     </View>
   );
-
-
             default:
-                                return <FontAwesome5 name={"heartbeat"} size={20} color={isFocused ? colors.primary : colors.white} />
+                    return <FontAwesome5 name={"heartbeat"} size={20} color={isFocused ? colors.primary : colors.white} />
                         }
                     }
 

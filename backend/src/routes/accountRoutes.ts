@@ -9,7 +9,7 @@ router.use(authenticateToken);
 // Routes for wallet-related actions
 router.post("/api/wallets", accountController.createWallet);
 router.get("/api/wallets", accountController.getWalletsByUser);
-router.put("api/wallets/:id", accountController.updateWallet);
-router.delete("api/wallets/:id", accountController.deleteWallet);
+router.put("/api/wallets/:id", accountController.updateWallet);
+router.delete("/api/wallets/:id", accountController.deleteWallet);
 
 export default router;

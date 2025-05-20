@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { accountService, CreateAccountDto } from "../services/accountService";
 
 export const accountController = {
+  
  createWallet: async (req: Request, res: Response) => {
   try {
     const { name, amount } = req.body;
@@ -13,8 +14,6 @@ export const accountController = {
 if (!name || isNaN(parsedAmount)) {
   return res.status(400).json({ message: "Name and valid amount are required" });
 }
-
-
     const wallet = await accountService.createWallet({ name, amount, user_id });
     res.status(201).json(wallet);
   } catch (error) {
@@ -22,6 +21,7 @@ if (!name || isNaN(parsedAmount)) {
     res.status(500).json({ message: "Internal server error", error });
   }
 },
+
 
 getWalletsByUser: async (req: Request, res: Response): Promise<Response> => {
   try {

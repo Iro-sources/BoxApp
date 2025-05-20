@@ -1,11 +1,15 @@
-import React, { createContext, useState, ReactNode, useEffect } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage'; 
+import React, { createContext, useState, useEffect, ReactNode } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+interface UserType {
+  token?: string;
+}
 
 interface AuthContextType {
-  user: any | null;
-  loginUser: (userData: any) => void;
-  logoutUser: () => void;
-  setUser: (userData: any) => void;  // Add setUser here
+  user: UserType | null;
+  loginUser: (userData: UserType) => Promise<void>;
+  logoutUser: () => Promise<void>;
+  setUser: (userData: UserType | null) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -15,34 +19,45 @@ interface AuthProviderProps {
 }
 
 const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-  const [user, setUserState] = useState<any | null>(null);
+  const [user, setUserState] = useState<UserType | null>(null);
 
+  // Load user from AsyncStorage on mount
   useEffect(() => {
     const fetchUserFromStorage = async () => {
-      const storedUser = await AsyncStorage.getItem('user');
-      if (storedUser) {
-        setUserState(JSON.parse(storedUser));
+      try {
+        const storedUser = await AsyncStorage.getItem('user');
+        if (storedUser) {
+          setUserState(JSON.parse(storedUser));
+        }
+      } catch (error) {
+        console.error('Failed to load user from storage:', error);
       }
     };
     fetchUserFromStorage();
   }, []);
 
-  const loginUser = async (userData: any) => {
-    setUserState(userData);
-    await AsyncStorage.setItem('user', JSON.stringify(userData));
-    if (userData?.token) {
-      await AsyncStorage.setItem('token', userData.token);
+  const loginUser = async (userData: UserType) => {
+    try {
+      setUserState(userData);
+      await AsyncStorage.setItem('user', JSON.stringify(userData));
+      if (userData?.token) {
+        await AsyncStorage.setItem('token', userData.token);
+      }
+    } catch (error) {
+      console.error('Login error:', error);
     }
   };
 
   const logoutUser = async () => {
-    setUserState(null);
-    await AsyncStorage.removeItem('user');
-    await AsyncStorage.removeItem('token');
+    try {
+      setUserState(null);
+      await AsyncStorage.multiRemove(['user', 'token']);
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
   };
 
-  // Define the setUser function here
-  const setUser = (userData: any) => {
+  const setUser = (userData: UserType | null) => {
     setUserState(userData);
   };
 

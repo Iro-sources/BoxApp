@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
@@ -6,6 +6,8 @@ import { API_URL } from '../config';
 import { colors } from '../assets/constants/theme';
 import HomeHeader from '../components/HomeHeader';
 import ModalAccount from '../components/ModalAccount';
+import { useFocusEffect } from '@react-navigation/native';
+
 
 interface Account {
   id: number;
@@ -26,15 +28,11 @@ const fetchWallets = async () => {
       headers: { Authorization: `Bearer ${token}` },
     });
 
-    const { wallets } = response.data;
-
-    // Log the first wallet in the list to inspect the full structure
-    console.log("Fetched wallets:", wallets); // ✅ Debug
-
-   const walletsWithValidAmount = wallets.map((wallet: any) => ({
-  ...wallet,
-  amount: wallet.amount != null && !isNaN(wallet.amount) ? Number(wallet.amount) : 0,
-}));
+    const walletsWithValidAmount = response.data.wallets?.map((wallet: any) => ({
+      id: wallet.walletId,
+      name: wallet.walletName,
+      amount: wallet.balance != null && !isNaN(wallet.balance) ? Number(wallet.balance) : 0,
+    })) || [];
 
     setWallets(walletsWithValidAmount);
   } catch (error) {
@@ -42,10 +40,11 @@ const fetchWallets = async () => {
   }
 };
 
+
 const handleCreateWallet = async (name: string, amount: number) => {
   console.log('handleCreateWallet called with:', name, amount); // Debug log
 
-  // Ensure the amount is a valid number
+  
   const formattedAmount = !isNaN(amount) ? amount.toFixed(2) : '0.00'; // Format only if valid
 
   try {
@@ -58,20 +57,22 @@ const handleCreateWallet = async (name: string, amount: number) => {
       { headers: { Authorization: `Bearer ${token}` } }
     );
 
-    Alert.alert('Success', 'Wallet created successfully!');
-    await fetchWallets(); // Refresh wallets
-    setModalVisible(false); // Close modal after refresh
+    Alert.alert('Alt klart!', 'Lommeboken din er klar til bruk! 🎉');
+    await fetchWallets(); 
+    setModalVisible(false); 
   } catch (error: any) {
     console.error('Error creating wallet:', error?.response?.data || error.message);
-    Alert.alert('Error', 'Failed to create wallet.');
+    Alert.alert('Oops!', 'Lommeboken kunne ikke opprettes 😕 Prøv igjen');
   }
 };
 
-
-  useEffect(() => {
-    console.log('Fetching wallets on mount'); // Debug log
+useFocusEffect(
+  useCallback(() => {
+    console.log('Fetching wallets on screen focus'); // Debug log
     fetchWallets();
-  }, []);
+  }, [])
+);
+
 
   return (
     <View style={styles.main}>
@@ -84,7 +85,7 @@ const handleCreateWallet = async (name: string, amount: number) => {
 ) : (
   <FlatList
     data={wallets}
-    keyExtractor={(item) => item.id.toString()}
+    keyExtractor={(item) => (item?.id ?? Math.random()).toString()}
     renderItem={({ item }) => (
       <View style={styles.walletCard}>
         <Text style={styles.walletName}>{item.name}</Text>
@@ -151,29 +152,31 @@ const styles = StyleSheet.create({
   },
   walletCard: {
     backgroundColor: colors.textLighter,
-    padding: 16,
-    borderRadius: 12,
+    padding: 20,
+    borderRadius: 10,
     marginBottom: 30,
-    shadowColor: '#fff528',
+    shadowColor: '#000',
     shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 1 },
     shadowRadius: 4,
-    elevation: 2,
+    elevation: 3,
   },
   walletName: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: colors.primary,
+    color: colors.primaryDark,
   },
   walletBalance: {
-    fontSize: 14,
-    color: colors.primary,
-  },
+  fontSize: 14,
+  marginTop: 20, 
+  color: colors.primary,
+},
+
   addButton: {
     backgroundColor: colors.primary,
     paddingVertical: 14,
     borderRadius: 10,
     alignItems: 'center',
-    marginTop: 0,
   },
   addButtonText: {
     color: colors.white,

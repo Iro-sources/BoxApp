@@ -8,7 +8,9 @@ const router = express.Router();
 router.use(authenticateToken);
 
 router.get('/api/subcategories', subcategoryController.getAllSubcategories);
+
 router.get('/api/categories/:categoryId/subcategories', subcategoryController.getSubcategoriesByCategoryId);
+
 router.get('/api/subcategories/:id', subcategoryController.getSubcategoryById);
 router.post('/api/subcategories', subcategoryController.createSubcategory);
 router.put('/api/subcategories/:id', subcategoryController.updateSubcategory);

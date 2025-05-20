@@ -1,14 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
-import {
-  Alert,
-  Image,
-  PermissionsAndroid,
-  Platform,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import {Alert, Image, PermissionsAndroid,
+  Platform, StyleSheet, Text, TouchableOpacity, View,} from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import * as Icons from "phosphor-react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -26,28 +18,29 @@ const Profile = () => {
   const { user, setUser, logoutUser } = useContext(AuthContext); // Use setUser here
   const navigation = useNavigation();
   const [imageUri, setImageUri] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchUserProfile = async () => {
-      try {
-        const response = await axios.get(`${API_URL}/api/profile`, {
-          headers: { Authorization: `Bearer ${user?.token}` },
-        });
-        console.log("Fetched user data:", response.data); 
-        setUser((prevUser) => ({
-          ...prevUser,
-          name: response.data.fullname, 
-          email: response.data.email,
-        }));
-      } catch (error) {
-        console.error("Failed to fetch user profile:", error);
-      }
-    };
-
-    if (!user?.name || !user?.email) {
-      fetchUserProfile();
+  
+useEffect(() => {
+  const fetchUserProfile = async () => {
+    try {
+      const response = await axios.get(`${API_URL}/api/profile`, {
+        headers: { Authorization: `Bearer ${user?.token}` },
+      });
+      console.log("Fetched user data:", response.data); 
+      setUser((prevUser) => ({
+        ...prevUser,
+        name: response.data.fullname,
+        email: response.data.email,
+      }));
+    } catch (error) {
+      console.error("Failed to fetch user profile:", error);
     }
-  }, [user?.token, setUser]); 
+  };
+
+  if (user?.token && (!user?.name || !user?.email)) {
+    fetchUserProfile();
+  }
+}, [user?.token, setUser]);
+
 
   const accountOptions = [
     {
@@ -78,7 +71,6 @@ const Profile = () => {
       navigation.navigate("Login");
     } catch (error) {
       console.error("Logout failed:", error);
-      Alert.alert("Logout failed", "Something went wrong. Please try again.");
     }
   };
 

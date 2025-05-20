@@ -1,3 +1,4 @@
+
 import { FlatList, Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useState } from 'react'
 import HomeHeader from '../components/HomeHeader'
@@ -83,8 +84,7 @@ const Dashboard = () => {
           default: return 0
       }
   }
-
-
+  
     const CHART_DATA = [
         { value: getTotalAmount("INCOME"), color: categoryColors.INCOME },
         { value: getTotalAmount("EXPENSE"), color: categoryColors.EXPENSE },
@@ -164,7 +164,7 @@ const Dashboard = () => {
                                 {getIcon(item.key)}
                             </View>
                             <Text style={styles.itemType}>{item.name}</Text>
-                            <Text style={styles.itemAmount}>${getTotalAmount(item.key)}</Text>
+                              <Text style={styles.itemAmount}>Kr {getTotalAmount(item.key)}</Text>
                         </TouchableOpacity>
                     )}
                     ItemSeparatorComponent={() => <View style={{ height: hp(1) }} />}
